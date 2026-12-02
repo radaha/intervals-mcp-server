@@ -386,7 +386,7 @@ async def get_activity_streams(
             continue
 
         stream_type = stream.get("type", "unknown")
-        stream_name = stream.get("name", stream_type)
+        stream_name = stream.get("name") or stream_type
         data = stream.get("data", [])
         value_type = stream.get("valueType", "")
 
