@@ -884,7 +884,9 @@ def test_note_event_payload(monkeypatch):
 def test_note_category_is_case_insensitive(monkeypatch):
     fake = FakeRequest(response={"id": "n2"})
     monkeypatch.setattr("intervals_mcp_server.tools.events.make_intervals_request", fake)
-    asyncio.run(add_or_update_event(workout_type="Ride", name="x", start_date="2026-09-24", category="note"))
+    asyncio.run(
+        add_or_update_event(workout_type="Ride", name="x", start_date="2026-09-24", category="note")
+    )
     assert fake.last_data["category"] == "NOTE"
     assert "type" not in fake.last_data
 
