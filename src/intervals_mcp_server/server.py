@@ -53,6 +53,9 @@ Usage:
 
 import logging
 
+from starlette.requests import Request
+from starlette.responses import JSONResponse
+
 # Import API client and configuration
 from intervals_mcp_server.api.client import (
     httpx_client,  # Re-export for backward compatibility with tests
@@ -158,13 +161,12 @@ __all__ = [
     "coaching_context_protocol",
 ]
 
-from starlette.requests import Request
-from starlette.responses import JSONResponse
 
 @mcp.custom_route("/health", methods=["GET"])
 async def health_check(_request: Request) -> JSONResponse:
     """Lightweight health check endpoint for keepalive pings."""
     return JSONResponse({"status": "ok"})
+
 
 # Run the server
 if __name__ == "__main__":
