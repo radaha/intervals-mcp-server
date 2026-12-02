@@ -1470,3 +1470,22 @@ def test_get_activity_histogram_error(monkeypatch):
     )
     result = asyncio.run(get_activity_histogram("999", histogram_type="power"))
     assert "Error fetching power histogram" in result
+
+
+def test_get_activity_streams_null_name(monkeypatch):
+    """
+    The API returns name: null for standard streams; the type should be shown instead of None.
+    """
+    sample_streams = [
+        {"type": "watts", "name": None, "data": [100, 110], "valueType": "java.lang.Integer"},
+    ]
+
+    async def fake_request(*_args, **_kwargs):
+        return sample_streams
+
+    monkeypatch.setattr(
+        "intervals_mcp_server.tools.activities.make_intervals_request", fake_request
+    )
+    result = asyncio.run(get_activity_streams("i1"))
+    assert "Stream: watts (watts)" in result
+    assert "None" not in result

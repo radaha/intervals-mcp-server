@@ -405,6 +405,16 @@ def test_format_event_details():
     assert "Workout Information:" in details
 
 
+def test_format_event_details_uses_start_date_local():
+    """
+    The Intervals.icu API returns the event date as start_date_local, not date.
+    """
+    event = {"id": 1, "start_date_local": "2026-12-20T00:00:00", "name": "Note"}
+    details = format_event_details(event)
+    assert "Date: 2026-12-20\n" in details
+    assert "Unknown" not in details
+
+
 def test_format_intervals():
     """
     Test that format_intervals returns a string containing interval analysis and the interval label.
