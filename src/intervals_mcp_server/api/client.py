@@ -17,6 +17,7 @@ import httpx  # pylint: disable=import-error
 from fastmcp import FastMCP
 
 from intervals_mcp_server.config import get_config
+from intervals_mcp_server.utils.user_credentials import current_user_credentials
 
 logger = logging.getLogger("intervals_icu_mcp_server")
 
@@ -116,8 +117,11 @@ def _prepare_request_config(
     if method in ["POST", "PUT"]:
         headers["Content-Type"] = "application/json"
 
-    # Use provided api_key or fall back to global API_KEY
-    key_to_use = api_key if api_key else config.api_key
+    # Use provided api_key, then the caller's own key (multi-user mode), then
+    # the global API_KEY. A multi-user caller always has a key in their token,
+    # so the owner's API_KEY is never used for their requests.
+    user = current_user_credentials()
+    key_to_use = api_key or (user.api_key if user else "") or config.api_key
     if not key_to_use:
         logger.error("No API key provided for request to: %s", url)
         return (

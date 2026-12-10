@@ -44,6 +44,21 @@ When connecting a client, use **"Register automatically" (DCR)** for Client OAut
 
 Open a new conversation and ask "What MCP tools do you have available?" to confirm the connection.
 
+## Multi-user mode (self-hosted, e.g. Render)
+
+One self-hosted server can serve a few other people, each with their own Intervals.icu account. The owner's connector (`MCP_CLIENT_ID` / `MCP_CLIENT_SECRET`, using `API_KEY` / `ATHLETE_ID`) keeps working as before.
+
+1. Generate a key: `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`
+2. Set it as `MULTI_USER_TOKEN_KEY` next to `MCP_CLIENT_ID`, `MCP_CLIENT_SECRET` and `MCP_SERVER_URL`, then redeploy.
+3. Each person adds a connector with only the URL (`https://<your-server>/mcp`), leaving the OAuth client ID and secret empty. Claude registers itself automatically, then opens the `/connect` page, where they enter their athlete ID and API key. The key is checked against Intervals.icu.
+
+How it works and what to tell people:
+
+- The key is not stored on the server. It is encrypted with `MULTI_USER_TOKEN_KEY` into that person's access token, and every request they make uses their own key and athlete ID, never the owner's.
+- The owner of the server can technically read the keys (they hold the encryption key and run the code). Tell people this before they connect.
+- To disconnect one person, they regenerate their API key in Intervals.icu. To disconnect everyone except the owner, rotate `MULTI_USER_TOKEN_KEY`.
+- Registered clients and pending sign-ins live in memory. If the server restarts in the middle of connecting, start the connection again.
+
 ## Connecting ChatGPT
 
 1. In ChatGPT, open **Settings → Features → Custom MCP Connectors** → **Add**

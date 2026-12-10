@@ -95,6 +95,7 @@ cp .env.example .env
 | `FASTMCP_HOST` | No | Bind host for HTTP transport (default `127.0.0.1`) |
 | `MCP_CLIENT_ID` | No | OAuth client ID. Must match what is entered in Claude.ai's connector settings. |
 | `MCP_CLIENT_SECRET` | No | OAuth client secret / access token. Must match what is entered in Claude.ai's connector settings. |
+| `MULTI_USER_TOKEN_KEY` | No | Fernet key. Enables multi-user mode (DCR + `/connect` sign-in with each person's own API key, sealed into their access token). See README "Multi-user mode". |
 | `MCP_SERVER_URL` | No | Public HTTPS URL of this server (default `http://localhost:8000`). Required for OAuth discovery when `MCP_CLIENT_ID`/`MCP_CLIENT_SECRET` are set. |
 
 When `MCP_CLIENT_ID` and `MCP_CLIENT_SECRET` are both set the server enables OAuth 2.0 authorization code + PKCE protection on all HTTP endpoints. FastMCP publishes `/.well-known/oauth-authorization-server` so Claude.ai can auto-discover the token endpoint. stdio transport is unaffected.
