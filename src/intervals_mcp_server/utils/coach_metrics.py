@@ -31,6 +31,8 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Callable
 
+from intervals_mcp_server.utils.user_credentials import current_user_credentials
+
 JST = timezone(timedelta(hours=9))
 
 # --- thresholds (mirrors the decision table in coach-instructions.md) ---------
@@ -74,7 +76,8 @@ DEFINITIONS = {
         "never changes a rule status or the verdict"
     ),
     "evaluable_devices": (
-        "Garmin Edge 840, Zwift and TrainerRoad (device TRAINER_ROAD); Edge 530 is a commute bike"
+        "Garmin Edge 840, Zwift and TrainerRoad (device TRAINER_ROAD); Edge 530 is a commute bike. "
+        "For people connected with their own API key (multi-user mode), every device counts"
     ),
     "yesterday_rule_session": (
         "highest-load evaluable session dated the previous JST day; rides of "
@@ -214,17 +217,33 @@ def _device(activity: dict[str, Any]) -> str:
     return str(activity.get("device_name") or "")
 
 
+def _owner_device_rules() -> bool:
+    """True when the owner's device list applies.
+
+    The device names below describe the owner's own setup. A multi-user caller
+    (someone connected with their own API key) can use any head unit or app,
+    so for them every recording counts as training; only the short-and-light
+    commute rule still filters rides.
+    """
+    return current_user_credentials() is None
+
+
 def is_evaluable(activity: dict[str, Any]) -> bool:
     """Training sessions are Edge 840, Zwift or TrainerRoad (virtual ride) recordings.
 
     Indoor sessions synced from TrainerRoad/Zwift arrive with ``device_name``
     ``TRAINER_ROAD``; they are the athlete's real workouts, not commutes.
+    For multi-user callers every recording is evaluable (see _owner_device_rules).
     """
+    if not _owner_device_rules():
+        return True
     device = _device(activity).lower().replace("_", "").replace(" ", "")
     return "edge840" in device or "zwift" in device or "trainerroad" in device
 
 
 def is_commute_device(activity: dict[str, Any]) -> bool:
+    if not _owner_device_rules():
+        return False
     return "edge 530" in _device(activity).lower()
 
 
