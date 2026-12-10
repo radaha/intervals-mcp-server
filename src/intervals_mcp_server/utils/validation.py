@@ -8,6 +8,7 @@ import re
 from datetime import datetime
 
 from intervals_mcp_server.utils.dates import parse_date_range
+from intervals_mcp_server.utils.user_credentials import current_user_credentials
 
 
 def validate_athlete_id(athlete_id: str) -> None:
@@ -61,6 +62,11 @@ def resolve_athlete_id(
         athlete_id_to_use will be empty string if not found.
         error_message will be None if athlete_id is resolved successfully.
     """
+    # In multi-user mode the caller's own athlete ID replaces the owner's
+    # ATHLETE_ID default, so a bare tool call reads the caller's data.
+    user = current_user_credentials()
+    if user:
+        default_athlete_id = user.athlete_id
     athlete_id_to_use = athlete_id if athlete_id else default_athlete_id
     if not athlete_id_to_use:
         return (
