@@ -112,6 +112,8 @@ AVAILABLE TOOLS
                             sleep, yesterday's RPE/Feel). Quote its numbers; do not recompute.
   get_weekly_progression_metrics  Weekly load-increase criteria a-f computed in code
                             (decision log, HRV/RHR/sleep/TSB, sessions, TSS, CTL rise).
+  get_benchmark_comparison  Benchmark sessions (one tag) compared on WORK intervals only:
+                            1st vs 1st, 2nd vs 2nd; HR at the same power band over time.
   get_events                Calendar events — planned workouts, races, notes.
   get_event_by_id           Single event detail.
   add_or_update_event       Create or update a planned workout on the calendar.
