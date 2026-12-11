@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `get_benchmark_comparison` tool (read-only): collects the activities carrying one tag
+  (a benchmark workout, e.g. `#定点-SS180`) and compares their WORK intervals only.
+  Intervals are numbered within each session and lined up 1st with 1st, 2nd with 2nd;
+  an optional power band (e.g. 180-190 W for ERG) gives the HR at the same power over
+  time. Sessions left out are returned with the reason (power ignored on a dual
+  recording, no qualifying WORK interval, or listed by the caller). Arithmetic lives in
+  `utils/benchmark_compare.py`.
 - `get_weekly_progression_metrics` tool (read-only): evaluates criteria a-f of the weekly
   load-increase rule in `utils/weekly_metrics.py` (decision log from `[LOG]` notes, HRV/RHR
   7-day trends, TSB, sleep, cancelled/shortened planned sessions) with weekly TSS and CTL
