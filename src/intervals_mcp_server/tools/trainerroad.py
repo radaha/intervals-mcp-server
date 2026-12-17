@@ -48,6 +48,16 @@ DIFFICULTY = {2: "Easy", 3: "Moderate", 4: "Hard", 5: "Very Hard", 6: "Max Effor
 # Red Light / Green Light: color 1 showed as "Yellow Day - Recovery Recommended"
 # in the app on 2026-12-17. Other codes stay unnamed until seen.
 RLGL = {1: "yellow"}
+# workout.predictionMetrics keys of the AI Predicted Difficulty odds; matched
+# against the app's bars on 2026-12-17 (Picket Guard +3: 221 0.6476 = Hard 64.7%).
+ODDS = {
+    "219": "Easy",
+    "220": "Moderate",
+    "221": "Hard",
+    "222": "Very Hard",
+    "223": "Max Effort",
+    "224": "Fail",
+}
 _RAW_SKIP = re.compile(r"token|cookie|secret|password|session|authorization|url|email", re.I)
 _TIMEOUT = httpx.Timeout(20.0)
 # Cloudflare in front of trainerroad.com answers 403 to the default
@@ -225,6 +235,13 @@ def _workout_row(
     level = _r1(_num(_get(prog, "prescribedLevel")) or _num(_get(w, "progressionLevel")))
     summ = _get(summaries.get(_get(w, "id")), "summary") or summaries.get(_get(w, "id")) or {}
     rating = _num(_get(prog, "difficultyRating")) or _num(_get(w, "workoutDifficultyRating"))
+    pm = _get(w, "predictionMetrics") or _get(detail, "metrics") or {}
+    odds = {
+        name: round(v * 100, 1)
+        for key, name in ODDS.items()
+        if isinstance(pm, dict) and (v := _num(pm.get(key))) is not None
+    }
+    ai = _get(detail, "aiWorkoutDetails") or {}
     athlete = levels.get(zone_id, {}).get("recent") if zone_id is not None else None
     secs = _num(_get(detail, "durationInSeconds")) or _num(_get(w, "durationInSeconds"))
     if_raw = _num(_get(w, "intensityFactor"))
@@ -235,7 +252,9 @@ def _workout_row(
         "name": _get(w, "workoutName") or _get(w, "name") or _get(detail, "name"),
         "zone": _text(_get(wprog, "text"), 40) or (ZONES.get(zone_id) if zone_id else None),
         "zone_id": zone_id,
-        "profile": _text(_get(w, "profileName"), 60) or _text(_get(summ, "profileName"), 60),
+        "profile": _text(_get(ai, "workoutProfileName"), 60)
+        or _text(_get(w, "profileName"), 60)
+        or _text(_get(summ, "profileName"), 60),
         "workout_level": level,
         "athlete_level": athlete,
         "level_gap": round(level - athlete, 1)
@@ -243,6 +262,7 @@ def _workout_row(
         else None,
         "difficulty_rating": rating,
         "difficulty": DIFFICULTY.get(int(rating)) if rating is not None else None,
+        "difficulty_odds_pct": odds or None,
         "duration_min": round(secs / 60) if secs else None,
         "tss": _num(_get(w, "tss")) or _num(_get(detail, "tss")),
         "if": round(if_raw / 100, 3) if if_raw and if_raw > 1.5 else if_raw,
@@ -278,7 +298,8 @@ async def get_trainerroad_plan(  # pylint: disable=too-many-locals
     Threshold, VO2Max, Anaerobic, Sprint), workout profile, workout level, the
     athlete's current level in that zone and the gap, TrainerRoad's
     AI Predicted Difficulty (difficulty: Easy / Moderate / Hard / Very Hard /
-    Max Effort, with the raw difficulty_rating code), duration, TSS, IF, goal
+    Max Effort, with the raw difficulty_rating code, and difficulty_odds_pct: the
+    percentages behind it, including Fail), duration, TSS, IF, goal
     and description; plus the athlete's levels per zone and Red Light / Green
     Light rows for the window (status "yellow" = Recovery Recommended). A workout
     already ridden today is no longer listed by TrainerRoad. Read-only.
