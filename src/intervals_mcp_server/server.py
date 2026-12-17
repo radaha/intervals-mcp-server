@@ -105,6 +105,7 @@ from intervals_mcp_server.tools.daily_metrics import get_daily_metrics  # pylint
 from intervals_mcp_server.tools.weekly_metrics import get_weekly_progression_metrics  # pylint: disable=wrong-import-position  # noqa: E402
 from intervals_mcp_server.tools.benchmark import get_benchmark_comparison  # pylint: disable=wrong-import-position  # noqa: E402
 from intervals_mcp_server.tools.athlete import get_athlete_zones  # pylint: disable=wrong-import-position  # noqa: E402
+from intervals_mcp_server.tools.trainerroad import get_trainerroad_plan  # pylint: disable=wrong-import-position  # noqa: E402
 from intervals_mcp_server.tools.power_curves import get_athlete_power_curves  # pylint: disable=wrong-import-position  # noqa: E402
 from intervals_mcp_server.tools.custom_items import (  # pylint: disable=wrong-import-position  # noqa: E402
     create_custom_item,
@@ -148,6 +149,7 @@ __all__ = [
     "get_weekly_progression_metrics",
     "get_benchmark_comparison",
     "get_athlete_zones",
+    "get_trainerroad_plan",
     "get_athlete_power_curves",
     "get_training_summary",
     "get_custom_items",

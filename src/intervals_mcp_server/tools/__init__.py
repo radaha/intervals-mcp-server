@@ -56,6 +56,7 @@ from intervals_mcp_server.tools.events import (  # noqa: F401
     get_races,
 )
 from intervals_mcp_server.tools.athlete import get_athlete_zones  # noqa: F401
+from intervals_mcp_server.tools.trainerroad import get_trainerroad_plan  # noqa: F401
 from intervals_mcp_server.tools.training_plan import (  # noqa: F401
     apply_plan_changes,
     apply_plan_to_calendar,
@@ -136,6 +137,7 @@ __all__ = [
     # Other
     "get_wellness_data",
     "get_athlete_zones",
+    "get_trainerroad_plan",
     "get_training_summary",
     # Training plans
     "get_training_plan",

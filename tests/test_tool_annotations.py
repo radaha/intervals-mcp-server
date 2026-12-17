@@ -23,6 +23,7 @@ import intervals_mcp_server.tools.weekly_metrics  # noqa: E402, F401
 import intervals_mcp_server.tools.benchmark  # noqa: E402, F401
 import intervals_mcp_server.tools.custom_items  # noqa: E402, F401
 import intervals_mcp_server.tools.athlete  # noqa: E402, F401
+import intervals_mcp_server.tools.trainerroad  # noqa: E402, F401
 import intervals_mcp_server.tools.power_curves  # noqa: E402, F401
 import intervals_mcp_server.tools.training_summary  # noqa: E402, F401
 import intervals_mcp_server.tools.workout_library  # noqa: E402, F401
@@ -116,6 +117,11 @@ EXPECTED_ANNOTATIONS = {
     },
     "get_training_summary": {
         "title": "Get Training Summary",
+        "readOnlyHint": True,
+        "destructiveHint": False,
+    },
+    "get_trainerroad_plan": {
+        "title": "Get TrainerRoad Plan",
         "readOnlyHint": True,
         "destructiveHint": False,
     },
