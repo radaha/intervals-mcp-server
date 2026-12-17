@@ -38,6 +38,13 @@ DETAILS = [
         "aiWorkoutDetails": {"probabilities": [0.0, 0.034], "sessionToken": "secret"},
         "workout": {
             "id": 900,
+            "predictionMetrics": {
+                "219": 0.0,
+                "220": 0.0339,
+                "221": 0.6476,
+                "224": 0.0118,
+                "300": 0,
+            },
             "workoutName": "Applegate",
             "tss": 123,
             "intensityFactor": 0.906,
@@ -112,6 +119,7 @@ def test_plan_reads_zone_level_and_gap():
     assert w["workout_level"] == 6.2 and w["athlete_level"] == 5.6 and w["level_gap"] == 0.6
     assert w["difficulty_rating"] == 4 and w["difficulty"] == "Hard"
     assert w["profile"] == "Over-Unders"
+    assert w["difficulty_odds_pct"] == {"Easy": 0.0, "Moderate": 3.4, "Hard": 64.8, "Fail": 1.2}
     assert w["duration_min"] == 90 and w["if"] == 0.906
     assert w["goal"] == "Build FTP"
     assert out["levels"]["VO2Max"] == {"recent": 4.1, "predicted": None}
