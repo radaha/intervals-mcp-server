@@ -30,20 +30,23 @@ DETAILS = [
         "id": 11,
         "date": {"year": 2026, "month": 12, "day": 17},
         "durationInSeconds": 5400,
-        "progressionDetails": {"progressionId": 84, "prescribedLevel": 6.2, "difficultyRating": 2},
+        "progressionDetails": {
+            "progressionId": 84,
+            "prescribedLevel": 6.170000076293945,
+            "difficultyRating": 4,
+        },
+        "aiWorkoutDetails": {"probabilities": [0.0, 0.034], "sessionToken": "secret"},
         "workout": {
             "id": 900,
             "workoutName": "Applegate",
-            "profileName": "Sustained",
             "tss": 123,
             "intensityFactor": 0.906,
-            "goalDescription": "<p>Build <b>aerobic</b> power</p>",
             "workoutDescription": "Sweet spot intervals",
         },
     }
 ]
 LEVELS = {
-    "levels": {"84": {"recent": 5.6, "predicted": 6.0}, "85": {"recent": 4.1, "predicted": None}}
+    "levels": {"84": {"recent": 5.6, "predicted": 6.0}, "85": {"recent": 4.1, "predicted": 0}}
 }
 
 
@@ -73,6 +76,9 @@ def _handler(seen: list[httpx.Request], *, fail_auth_once: bool = False):
             return httpx.Response(200, json=TIMELINE)
         if path.endswith("/levels"):
             return httpx.Response(200, json=LEVELS)
+        if path == "/app/api/workouts/900/summary":
+            summary = {"profileName": "Over-Unders", "goalDescription": "<p>Build <b>FTP</b></p>"}
+            return httpx.Response(200, json={"summary": summary})
         if path.endswith("/planned-activities"):
             assert req.headers["ids"] == "11,12"
             return httpx.Response(200, json=DETAILS)
@@ -104,11 +110,15 @@ def test_plan_reads_zone_level_and_gap():
     assert w["name"] == "Applegate"
     assert w["zone"] == "SweetSpot"
     assert w["workout_level"] == 6.2 and w["athlete_level"] == 5.6 and w["level_gap"] == 0.6
-    assert w["difficulty_rating"] == 2
+    assert w["difficulty_rating"] == 4 and w["difficulty"] == "Hard"
+    assert w["profile"] == "Over-Unders"
     assert w["duration_min"] == 90 and w["if"] == 0.906
-    assert w["goal"] == "Build aerobic power"
+    assert w["goal"] == "Build FTP"
     assert out["levels"]["VO2Max"] == {"recent": 4.1, "predicted": None}
-    assert out["red_light_green_light"] == [{"date": "2026-12-17", "color": 1, "source": 2}]
+    assert out["red_light_green_light"] == [
+        {"date": "2026-12-17", "status": "yellow", "color": 1, "source": 2}
+    ]
+    assert "raw" not in out
     # the window end is asked one day later and trimmed
     tl = next(r for r in seen if r.url.path.endswith("/timeline"))
     assert tl.url.params["end"] == "2026-12-19"
@@ -135,3 +145,11 @@ def test_bad_date():
 def test_refuses_other_users(monkeypatch):
     monkeypatch.setattr(tr, "current_user_credentials", lambda: object())
     assert "owner only" in _run()["error"]
+
+
+def test_include_raw_drops_credentials():
+    tr._transport = httpx.MockTransport(_handler([]))
+    out = _run(start_date="2026-12-17", days=2, include_raw=True)
+    ai = out["raw"]["planned_activities"][0]["aiWorkoutDetails"]
+    assert ai == {"probabilities": [0.0, 0.034]}
+    assert out["raw"]["workout_summaries"][0]["summary"]["profileName"] == "Over-Unders"
