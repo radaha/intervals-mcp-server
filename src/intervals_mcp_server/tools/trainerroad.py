@@ -43,6 +43,12 @@ ZONES = {
     85: "VO2Max",
 }
 _TIMEOUT = httpx.Timeout(20.0)
+# Cloudflare in front of trainerroad.com answers 403 to the default
+# "python-httpx/..." user agent, so send the same one a desktop browser does.
+_USER_AGENT = (
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 "
+    "(KHTML, like Gecko) Version/18.0 Safari/605.1.15"
+)
 # Tests set this to an httpx.MockTransport.
 _transport: httpx.AsyncBaseTransport | None = None  # pylint: disable=invalid-name
 
@@ -253,7 +259,9 @@ async def get_trainerroad_plan(start_date: str = "", days: int = 2) -> str:
             return json.dumps({"error": "start_date must be YYYY-MM-DD"})
     days = max(1, min(int(days or 2), 14))
     try:
-        async with httpx.AsyncClient(timeout=_TIMEOUT, transport=_transport) as client:
+        async with httpx.AsyncClient(
+            timeout=_TIMEOUT, transport=_transport, headers={"user-agent": _USER_AGENT}
+        ) as client:
             await _ensure_session(client)
             start = date.fromisoformat(start_date) if start_date else _today()
             end = start + timedelta(days=days - 1)

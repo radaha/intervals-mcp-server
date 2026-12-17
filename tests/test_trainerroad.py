@@ -53,6 +53,7 @@ def _handler(seen: list[httpx.Request], *, fail_auth_once: bool = False):
     def handle(req: httpx.Request) -> httpx.Response:
         seen.append(req)
         path = req.url.path
+        assert req.headers["user-agent"].startswith("Mozilla/5.0"), "Cloudflare blocks python-httpx"
         if path == "/app/api/login/login":
             assert req.method == "POST"
             return httpx.Response(
